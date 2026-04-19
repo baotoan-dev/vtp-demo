@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VTP Simulator UI</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>ViettelPost Simulator UI</h1>
+        <p class="muted">Test nhanh các API mock ngay trên trình duyệt.</p>
+      </header>
+
+      <section class="card">
+        <h2>Cấu hình</h2>
+        <div class="grid">
+          <label>
+            Base URL
+            <input
+              id="baseUrl"
+              type="url"
+              placeholder="http://localhost:3001"
+            />
+          </label>
+          <label>
+            Token (dài hạn)
+            <input id="longToken" type="text" placeholder="mock_*" />
+          </label>
+          <label>
+            Token (tạm)
+            <input id="tempToken" type="text" placeholder="temp_*" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnSaveConfig">Lưu</button>
+          <button id="btnClearLocal">Xoá localStorage</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Token</h2>
+        <div class="grid">
+          <label>
+            USERNAME
+            <input id="username" type="text" value="0933000000" />
+          </label>
+          <label>
+            PASSWORD
+            <input id="password" type="password" value="x" />
+          </label>
+          <label>
+            Secret token (LoginVTP)
+            <input id="vtpSecretToken" type="text" value="58346742179D84F2E9" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnLogin">POST /v2/user/Login</button>
+          <button id="btnOwnerconnect">POST /v2/user/ownerconnect</button>
+          <button id="btnLoginVtp">POST /v2/user/LoginVTP</button>
+        </div>
+
+        <pre id="outToken" class="pre pre-inline"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Tính cước</h2>
+        <div class="grid">
+          <label>
+            Trọng lượng (gram)
+            <input id="weight" type="number" value="1200" min="0" />
+          </label>
+          <label>
+            COD (VNĐ)
+            <input id="cod" type="number" value="500000" min="0" />
+          </label>
+          <label>
+            Dịch vụ (ORDER_SERVICE)
+            <input id="orderService" type="text" value="VCN" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnGetPrice">POST /v2/order/getPrice</button>
+          <button id="btnGetPriceAll">POST /v2/order/getPriceAll</button>
+          <button id="btnGetPriceNlp">POST /v2/order/getPriceNlp</button>
+          <button id="btnGetPriceAllNlp">POST /v2/order/getPriceAllNlp</button>
+        </div>
+
+        <pre id="outPrice" class="pre pre-inline"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Tạo đơn (NLP)</h2>
+        <div class="grid">
+          <label>
+            ORDER_NUMBER (mã đối tác)
+            <input id="partnerOrderNumber" type="text" />
+          </label>
+          <label>
+            SENDER_FULLNAME
+            <input id="senderName" type="text" value="A" />
+          </label>
+          <label>
+            SENDER_PHONE
+            <input id="senderPhone" type="text" value="0901" />
+          </label>
+          <label class="span2">
+            SENDER_ADDRESS
+            <input id="senderAddress" type="text" value="Hà Nội" />
+          </label>
+          <label>
+            RECEIVER_FULLNAME
+            <input id="receiverName" type="text" value="B" />
+          </label>
+          <label>
+            RECEIVER_PHONE
+            <input id="receiverPhone" type="text" value="0902" />
+          </label>
+          <label class="span2">
+            RECEIVER_ADDRESS
+            <input id="receiverAddress" type="text" value="Hà Nội" />
+          </label>
+          <label>
+            ORDER_PAYMENT
+            <input id="orderPayment" type="number" value="3" min="1" />
+          </label>
+          <label>
+            CHECK_UNIQUE
+            <select id="checkUnique">
+              <option value="true" selected>true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="btnCreateOrderNlp">POST /v2/order/createOrderNlp</button>
+          <button id="btnCreateOrderId">POST /v2/order/createOrder (ID)</button>
+        </div>
+
+        <pre id="outOrder" class="pre pre-inline"></pre>
+
+        <div class="grid">
+          <label>
+            VTP ORDER_NUMBER (từ response)
+            <input id="vtpOrderNumber" type="text" placeholder="" />
+          </label>
+          <label>
+            NOTE (huỷ đơn)
+            <input id="cancelNote" type="text" value="test cancel" />
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="btnCancel">POST /v2/order/UpdateOrder (TYPE=4)</button>
+          <button id="btnDeleteCanceled">
+            POST /v2/order/UpdateOrder (TYPE=11)
+          </button>
+          <button id="btnEditOrder">POST /v2/order/edit</button>
+        </div>
+
+        <div class="row">
+          <button id="btnOrderInspect">GET /sim/order/:orderNumber</button>
+          <span class="muted">Đẩy trạng thái:</span>
+        </div>
+
+        <div id="statusButtons" class="row"></div>
+      </section>
+
+      <section class="card">
+        <h2>In nhãn</h2>
+        <div class="grid">
+          <label>
+            EXPIRY_TIME (ms)
+            <input id="printExpiry" type="number" />
+          </label>
+          <label>
+            Print code
+            <input id="printCode" type="text" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnPrintingCode">POST /v2/order/printing-code</button>
+          <button id="btnPrintingUrl">
+            GET /v2/order/printing-url?code=...
+          </button>
+          <button id="btnOpenPrint">Mở /DigitalizePrint/report.do</button>
+        </div>
+
+        <pre id="outPrint" class="pre pre-inline"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Danh mục địa danh</h2>
+        <div class="row">
+          <button id="btnProvinces">
+            GET /v2/categories/listProvinceById?provinceId=-1
+          </button>
+          <button id="btnDistricts">
+            GET /v2/categories/listDistrict?provinceId=-1
+          </button>
+          <button id="btnWards">
+            GET /v2/categories/listWards?districtId=-1
+          </button>
+          <button id="btnProvincesV3">
+            GET /v3/categories/listProvinceNew
+          </button>
+          <button id="btnWardsV3">
+            GET /v3/categories/listWardsNew?provinceId=-1
+          </button>
+        </div>
+
+        <pre id="outCategories" class="pre pre-inline"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Webhook (xem log)</h2>
+        <p class="muted">
+          Nếu bạn muốn simulator tự bắn webhook về chính UI, hãy chạy server
+          với:
+          <code>WEBHOOK_URL=http://localhost:3001/ui/webhook-receiver</code>
+          (và tuỳ chọn <code>AUTO_JOURNEY=true</code>).
+        </p>
+        <div class="row">
+          <button id="btnRefreshWebhook">Refresh log</button>
+          <label class="inline">
+            <input id="pollWebhook" type="checkbox" /> Poll mỗi 2s
+          </label>
+          <button id="btnClearWebhook">Xoá log</button>
+        </div>
+        <pre id="webhookLog" class="pre"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Request tuỳ ý</h2>
+        <div class="grid">
+          <label>
+            Method
+            <select id="customMethod">
+              <option>GET</option>
+              <option selected>POST</option>
+            </select>
+          </label>
+          <label class="span2">
+            Path
+            <input id="customPath" type="text" value="/v2/order/getPrice" />
+          </label>
+          <label class="span3">
+            Headers (JSON)
+            <textarea id="customHeaders" rows="4">{"Token":""}</textarea>
+          </label>
+          <label class="span3">
+            Body (JSON)
+            <textarea id="customBody" rows="6">
+{"PRODUCT_WEIGHT":1200,"MONEY_COLLECTION":500000,"ORDER_SERVICE":"VCN","ORDER_SERVICE_ADD":""}</textarea
+            >
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnCustomSend">Gửi</button>
+        </div>
+
+        <pre id="outCustom" class="pre pre-inline"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Kết quả</h2>
+        <div class="row">
+          <span class="muted" id="lastMeta">Chưa có request.</span>
+          <button id="btnClearOutput">Xoá output</button>
+        </div>
+        <pre id="output" class="pre"></pre>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
